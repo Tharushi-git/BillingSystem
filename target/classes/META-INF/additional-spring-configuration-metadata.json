@@ -1,0 +1,16 @@
+{
+  "properties": [
+    {
+      "name": "billing.tax-rate",
+      "type": "java.math.BigDecimal",
+      "description": "Tax rate applied to every bill, for example 0.10 for 10%.",
+      "defaultValue": 0.10
+    },
+    {
+      "name": "billing.shop-name",
+      "type": "java.lang.String",
+      "description": "Shop name shown on the PDF bill and in the email.",
+      "defaultValue": "My Shop"
+    }
+  ]
+}

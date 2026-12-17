@@ -3,6 +3,7 @@ package com.billing.service;
 import com.billing.model.Invoice;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -11,20 +12,22 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class EmailService {
-    private final JavaMailSender mailSender;
+
+    private final ObjectProvider<JavaMailSender> mailSenderProvider;
     private final String from;
     private final String shopName;
 
-    public EmailService(JavaMailSender mailSender,
+    public EmailService(ObjectProvider<JavaMailSender> mailSenderProvider,
                         @Value("${spring.mail.username:}") String from,
                         @Value("${billing.shop-name:My Shop}") String shopName) {
-        this.mailSender = mailSender;
+        this.mailSenderProvider = mailSenderProvider;
         this.from = from;
         this.shopName = shopName;
     }
 
     public void sendInvoice(Invoice inv, byte[] pdf) throws MessagingException {
-        if (from == null || from.isBlank()) {
+        JavaMailSender mailSender = mailSenderProvider.getIfAvailable();
+        if (mailSender == null || from == null || from.isBlank()) {
             throw new IllegalStateException(
                     "Email is not set up. Set the MAIL_USER and MAIL_PASSWORD environment variables.");
         }
