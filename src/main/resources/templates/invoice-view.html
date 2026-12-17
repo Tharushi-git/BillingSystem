@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Bill')}"></head>
+<body>
+<header th:replace="~{fragments :: nav('invoices')}"></header>
+<main>
+    <div class="page-head">
+        <h1 th:text="'Bill #' + ${invoice.id}"></h1>
+        <div class="actions">
+            <a class="button" th:href="@{/invoices/{id}/download(id=${invoice.id})}">Download PDF</a>
+            <form th:action="@{/invoices/{id}/email(id=${invoice.id})}" method="post">
+                <button type="submit" class="secondary">Email to customer</button>
+            </form>
+        </div>
+    </div>
+
+    <p class="flash" th:if="${message}" th:text="${message}"></p>
+    <p class="error" th:if="${error}" th:text="${error}"></p>
+
+    <p>
+        <strong th:text="${invoice.customer.name}"></strong><br>
+        <span th:text="${invoice.customer.email}"></span><br>
+        <small th:text="${#temporals.format(invoice.createdAt, 'dd MMM yyyy HH:mm')}"></small>
+        <small th:if="${invoice.emailedAt != null}"
+               th:text="' - emailed ' + ${#temporals.format(invoice.emailedAt, 'dd MMM yyyy HH:mm')}"></small>
+    </p>
+
+    <table>
+        <thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Price</th><th class="num">Total</th></tr></thead>
+        <tbody>
+        <tr th:each="item : ${invoice.items}">
+            <td th:text="${item.productName}"></td>
+            <td class="num" th:text="${item.quantity}"></td>
+            <td class="num" th:text="${#numbers.formatDecimal(item.unitPrice, 1, 'COMMA', 2, 'POINT')}"></td>
+            <td class="num" th:text="${#numbers.formatDecimal(item.lineTotal, 1, 'COMMA', 2, 'POINT')}"></td>
+        </tr>
+        </tbody>
+        <tfoot>
+        <tr><td colspan="3" class="num">Subtotal</td><td class="num" th:text="${#numbers.formatDecimal(invoice.subtotal, 1, 'COMMA', 2, 'POINT')}"></td></tr>
+        <tr><td colspan="3" class="num">Tax</td><td class="num" th:text="${#numbers.formatDecimal(invoice.tax, 1, 'COMMA', 2, 'POINT')}"></td></tr>
+        <tr class="grand"><td colspan="3" class="num">Total</td><td class="num" th:text="${#numbers.formatDecimal(invoice.total, 1, 'COMMA', 2, 'POINT')}"></td></tr>
+        </tfoot>
+    </table>
+</main>
+</body>
+</html>

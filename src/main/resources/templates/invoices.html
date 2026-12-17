@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Bills')}"></head>
+<body>
+<header th:replace="~{fragments :: nav('invoices')}"></header>
+<main>
+    <div class="page-head">
+        <h1>Bills</h1>
+        <a class="button" th:href="@{/invoices/new}">Create bill</a>
+    </div>
+
+    <table>
+        <thead>
+        <tr><th>Bill</th><th>Customer</th><th>Date</th><th class="num">Total</th><th>Emailed</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="inv : ${invoices}">
+            <td><a th:href="@{/invoices/{id}(id=${inv.id})}" th:text="'#' + ${inv.id}"></a></td>
+            <td th:text="${inv.customer.name}"></td>
+            <td th:text="${#temporals.format(inv.createdAt, 'dd MMM yyyy HH:mm')}"></td>
+            <td class="num" th:text="${#numbers.formatDecimal(inv.total, 1, 'COMMA', 2, 'POINT')}"></td>
+            <td th:text="${inv.emailedAt != null} ? 'Sent' : 'Not sent'"></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(invoices)}">
+            <td colspan="5" class="empty">No bills yet. Select Create bill to make the first one.</td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>
