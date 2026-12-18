@@ -7,6 +7,7 @@ import com.billing.repository.ProductRepository;
 import com.billing.service.EmailService;
 import com.billing.service.InvoiceService;
 import com.billing.service.PdfService;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -31,16 +32,19 @@ public class InvoiceController {
     private final InvoiceService invoiceService;
     private final PdfService pdfService;
     private final EmailService emailService;
+    private final boolean autoEmail;
 
     public InvoiceController(InvoiceRepository invoices, CustomerRepository customers,
                              ProductRepository products, InvoiceService invoiceService,
-                             PdfService pdfService, EmailService emailService) {
+                             PdfService pdfService, EmailService emailService,
+                             @Value("${billing.auto-email:true}") boolean autoEmail) {
         this.invoices = invoices;
         this.customers = customers;
         this.products = products;
         this.invoiceService = invoiceService;
         this.pdfService = pdfService;
         this.emailService = emailService;
+        this.autoEmail = autoEmail;
     }
 
     @GetMapping
@@ -59,9 +63,23 @@ public class InvoiceController {
     public String create(@RequestParam(required = false) Long customerId,
                          @RequestParam(required = false) List<Long> productId,
                          @RequestParam(required = false) List<Integer> quantity,
-                         Model model) {
+                         Model model,
+                         RedirectAttributes flash) {
         try {
             Invoice invoice = invoiceService.create(customerId, productId, quantity);
+
+            // The bill is already saved at this point. Emailing it is a bonus step:
+            // if it fails, the bill is kept and the user sees why on the next page.
+            if (autoEmail) {
+                String problem = trySendEmail(invoice);
+                if (problem == null) {
+                    flash.addFlashAttribute("message",
+                            "Bill created and sent to " + invoice.getCustomer().getEmail() + ".");
+                } else {
+                    flash.addFlashAttribute("error",
+                            "The bill was saved, but the email was not sent: " + problem);
+                }
+            }
             return "redirect:/invoices/" + invoice.getId();
         } catch (IllegalArgumentException e) {
             model.addAttribute("error", e.getMessage());
@@ -89,15 +107,25 @@ public class InvoiceController {
     @PostMapping("/{id}/email")
     public String email(@PathVariable Long id, RedirectAttributes flash) {
         Invoice invoice = invoices.findById(id).orElseThrow();
+        String problem = trySendEmail(invoice);
+        if (problem == null) {
+            flash.addFlashAttribute("message", "Bill sent to " + invoice.getCustomer().getEmail() + ".");
+        } else {
+            flash.addFlashAttribute("error", "The email was not sent: " + problem);
+        }
+        return "redirect:/invoices/" + id;
+    }
+
+    /** Sends the bill as a PDF. Returns null on success, or a readable reason on failure. */
+    private String trySendEmail(Invoice invoice) {
         try {
             emailService.sendInvoice(invoice, pdfService.generate(invoice));
             invoice.setEmailedAt(LocalDateTime.now());
             invoices.save(invoice);
-            flash.addFlashAttribute("message", "Bill sent to " + invoice.getCustomer().getEmail() + ".");
+            return null;
         } catch (Exception e) {
-            flash.addFlashAttribute("error", "The email was not sent: " + e.getMessage());
+            return e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
         }
-        return "redirect:/invoices/" + id;
     }
 
     private void fillForm(Model model) {
