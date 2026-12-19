@@ -1,5 +1,6 @@
 package com.billing.service;
 
+import com.billing.model.Company;
 import com.billing.model.Invoice;
 import com.billing.model.InvoiceItem;
 import com.lowagie.text.Document;
@@ -13,7 +14,6 @@ import com.lowagie.text.Rectangle;
 import com.lowagie.text.pdf.PdfPCell;
 import com.lowagie.text.pdf.PdfPTable;
 import com.lowagie.text.pdf.PdfWriter;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.awt.Color;
@@ -23,13 +23,14 @@ import java.time.format.DateTimeFormatter;
 
 @Service
 public class PdfService {
-    private final String shopName;
+    private final CompanyService companyService;
 
-    public PdfService(@Value("${billing.shop-name:My Shop}") String shopName) {
-        this.shopName = shopName;
+    public PdfService(CompanyService companyService) {
+        this.companyService = companyService;
     }
 
     public byte[] generate(Invoice inv) {
+        Company company = companyService.get();
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         try {
             Document doc = new Document(PageSize.A4, 40, 40, 50, 50);
@@ -39,9 +40,15 @@ public class PdfService {
             Font title = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 20);
             Font bold = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 10);
             Font normal = FontFactory.getFont(FontFactory.HELVETICA, 10);
+            Font small = FontFactory.getFont(FontFactory.HELVETICA, 9, Color.GRAY);
             Font white = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 10, Color.WHITE);
 
-            doc.add(new Paragraph(shopName, title));
+            doc.add(new Paragraph(company.getName(), title));
+            addLine(doc, company.getAddress(), small);
+            addLine(doc, company.getPhone(), small);
+            addLine(doc, company.getEmail(), small);
+            doc.add(new Paragraph(" "));
+
             doc.add(new Paragraph("Invoice #" + inv.getId(), bold));
             doc.add(new Paragraph("Date: " + inv.getCreatedAt()
                     .format(DateTimeFormatter.ofPattern("dd MMM yyyy")), normal));
@@ -81,12 +88,18 @@ public class PdfService {
             doc.add(totals);
 
             doc.add(new Paragraph(" "));
-            doc.add(new Paragraph("Thank you for your business.", normal));
+            doc.add(new Paragraph("Thank you for shopping at " + company.getName() + ".", normal));
             doc.close();
         } catch (Exception e) {
             throw new IllegalStateException("Could not create the PDF: " + e.getMessage(), e);
         }
         return out.toByteArray();
+    }
+
+    private static void addLine(Document doc, String text, Font font) throws Exception {
+        if (text != null && !text.isBlank()) {
+            doc.add(new Paragraph(text, font));
+        }
     }
 
     private static void addCell(PdfPTable table, String text, Font font, Color background,

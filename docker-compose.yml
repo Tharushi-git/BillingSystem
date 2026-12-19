@@ -22,14 +22,17 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    volumes:
+      - uploads:/app/uploads
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/billing_system
       SPRING_DATASOURCE_USERNAME: billing
       SPRING_DATASOURCE_PASSWORD: billing
-      # Read from the .env file next to this file (see instructions)
+      # Read from the .env file next to this file
       MAIL_USER: ${MAIL_USER:-}
       MAIL_PASSWORD: ${MAIL_PASSWORD:-}
       BILLING_AUTO_EMAIL: ${BILLING_AUTO_EMAIL:-true}
 
 volumes:
   pgdata:
+  uploads:
