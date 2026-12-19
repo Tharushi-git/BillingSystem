@@ -1,6 +1,8 @@
 services:
   db:
     image: postgres:16
+    ports:
+      - "5433:5432"
     environment:
       POSTGRES_DB: billing
       POSTGRES_USER: billing
@@ -21,12 +23,13 @@ services:
       db:
         condition: service_healthy
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/billing
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/billing_system
       SPRING_DATASOURCE_USERNAME: billing
       SPRING_DATASOURCE_PASSWORD: billing
-      # Optional: needed only for the email-invoice feature (Gmail App Password)
-      MAIL_USER: ""
-      MAIL_PASSWORD: ""
+      # Read from the .env file next to this file (see instructions)
+      MAIL_USER: ${MAIL_USER:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      BILLING_AUTO_EMAIL: ${BILLING_AUTO_EMAIL:-true}
 
 volumes:
   pgdata:
