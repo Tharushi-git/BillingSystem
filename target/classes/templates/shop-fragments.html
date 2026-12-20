@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Customer website menu -->
+<header th:fragment="shopnav(active)" class="topbar">
+    <a class="brand" th:href="@{/shop}"
+       th:text="${company != null} ? ${company.name} : 'Shop'">Shop</a>
+    <nav>
+        <th:block th:if="${customerName != null}">
+            <a th:href="@{/shop}" th:classappend="${active == 'shop'} ? 'on'">Shop</a>
+            <a th:href="@{/shop/orders}" th:classappend="${active == 'orders'} ? 'on'">My orders</a>
+            <span class="who" th:text="${customerName}"></span>
+            <form th:action="@{/shop/logout}" method="post"><button type="submit" class="navlink">Log out</button></form>
+        </th:block>
+        <th:block th:unless="${customerName != null}">
+            <a th:href="@{/shop/login}" th:classappend="${active == 'login'} ? 'on'">Sign in</a>
+            <a th:href="@{/shop/register}" th:classappend="${active == 'register'} ? 'on'">Register</a>
+        </th:block>
+    </nav>
+</header>
+</body>
+</html>

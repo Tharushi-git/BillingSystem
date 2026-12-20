@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Order')}"></head>
+<body>
+<header th:replace="~{shop-fragments :: shopnav('orders')}"></header>
+<main>
+    <div class="page-head">
+        <h1 th:text="'Order #' + ${order.id}"></h1>
+        <div class="actions">
+            <a class="button" th:if="${order.invoiceId != null}"
+               th:href="@{/shop/orders/{id}/bill(id=${order.id})}">Download my bill (PDF)</a>
+            <form th:if="${order.status.name() == 'PENDING'}"
+                  th:action="@{/shop/orders/{id}/cancel(id=${order.id})}" method="post"
+                  onsubmit="return confirm('Cancel this order?')">
+                <button type="submit" class="secondary">Cancel order</button>
+            </form>
+        </div>
+    </div>
+
+    <p class="flash" th:if="${message}" th:text="${message}"></p>
+    <p class="error" th:if="${error}" th:text="${error}"></p>
+
+    <p>
+        <span class="status" th:classappend="${order.status.css}" th:text="${order.status.label}"></span>
+        <small th:text="' Sent ' + ${#temporals.format(order.createdAt, 'dd MMM yyyy HH:mm')}"></small>
+    </p>
+    <p class="error" th:if="${order.status.name() == 'REJECTED'}">
+        The shop could not accept this order.
+        <span th:if="${order.adminNote != null}" th:text="${order.adminNote}"></span>
+    </p>
+    <p th:if="${order.note != null}"><strong>Your note:</strong> <span th:text="${order.note}"></span></p>
+
+    <table>
+        <thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Price</th><th class="num">Total</th></tr></thead>
+        <tbody>
+        <tr th:each="item : ${order.items}">
+            <td th:text="${item.productName}"></td>
+            <td class="num" th:text="${item.quantity}"></td>
+            <td class="num" th:text="${#numbers.formatDecimal(item.unitPrice, 1, 'COMMA', 2, 'POINT')}"></td>
+            <td class="num" th:text="${#numbers.formatDecimal(item.lineTotal, 1, 'COMMA', 2, 'POINT')}"></td>
+        </tr>
+        </tbody>
+        <tfoot>
+        <tr class="grand"><td colspan="3" class="num">Subtotal</td>
+            <td class="num" th:text="${#numbers.formatDecimal(order.subtotal, 1, 'COMMA', 2, 'POINT')}"></td></tr>
+        </tfoot>
+    </table>
+    <p class="muted">Tax is added when the shop makes your bill.</p>
+</main>
+</body>
+</html>

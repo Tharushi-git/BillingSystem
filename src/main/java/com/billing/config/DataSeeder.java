@@ -6,6 +6,7 @@ import com.billing.repository.ProductRepository;
 import com.billing.service.CompanyService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
@@ -17,6 +18,7 @@ import java.util.List;
  * receive a category and emoji. It runs once, so items you later delete are not brought back.
  */
 @Component
+@ConditionalOnExpression("'${billing.site:all}' != 'customer'")   // the customer website never writes sample data
 public class DataSeeder implements CommandLineRunner {
 
     private record Sample(String name, String category, String icon, String price, int stock) { }

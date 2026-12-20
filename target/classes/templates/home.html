@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Welcome')}"></head>
+<body>
+<header th:replace="~{fragments :: publicnav}"></header>
+<main>
+    <div class="hero">
+        <h1 th:text="'Welcome to ' + ${company.name}">Welcome</h1>
+        <p class="muted">Choose where you want to go.</p>
+    </div>
+    <div class="choices">
+        <section class="panel choice">
+            <div class="big">🛒</div>
+            <h2>I am a customer</h2>
+            <p class="muted">Create an account, choose the items you want and send your order to the shop.</p>
+            <div class="actions">
+                <a class="button" th:href="@{/shop/login}">Sign in</a>
+                <a class="button secondary" th:href="@{/shop/register}">Create account</a>
+            </div>
+        </section>
+        <section class="panel choice">
+            <div class="big">🏪</div>
+            <h2>Company admin</h2>
+            <p class="muted">Manage the company, items, customer orders and bills.</p>
+            <div class="actions">
+                <a class="button" th:href="@{/login}">Admin sign in</a>
+            </div>
+        </section>
+    </div>
+</main>
+</body>
+</html>

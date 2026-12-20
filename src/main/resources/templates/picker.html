@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- The picture grid: search, category buttons and one card per item. Needs: products, categories. -->
+<section class="catalog" th:fragment="catalog">
+    <input type="search" id="search" placeholder="Search items..." autocomplete="off" aria-label="Search items">
+
+    <div class="chips">
+        <button type="button" class="chip on" data-cat="">All</button>
+        <button type="button" class="chip" th:each="c : ${categories}"
+                th:attr="data-cat=${c}" th:text="${c}"></button>
+    </div>
+
+    <div class="grid" id="grid">
+        <button type="button" class="item" th:each="p : ${products}"
+                th:disabled="${p.stock == 0}"
+                th:attr="data-id=${p.id},data-name=${p.name},data-price=${p.price},data-stock=${p.stock},data-cat=${p.category},data-icon=${p.displayIcon},data-img=${p.imageUrl}">
+            <span class="badge"></span>
+            <span class="pic">
+                <img th:if="${p.imageUrl != null}" th:src="@{${p.imageUrl}}" alt="">
+                <span th:unless="${p.imageUrl != null}" th:text="${p.displayIcon}"></span>
+            </span>
+            <span class="nm" th:text="${p.name}"></span>
+            <span class="pr" th:text="'Rs. ' + ${#numbers.formatDecimal(p.price, 1, 'COMMA', 2, 'POINT')}"></span>
+            <span class="st"
+                  th:classappend="${p.stock == 0} ? 'none' : (${p.stock le 5} ? 'low' : '')"
+                  th:text="${p.stock == 0} ? 'Out of stock' : (${p.stock} + ' in stock')"></span>
+        </button>
+    </div>
+    <p class="empty" id="noMatch" hidden>No items match your search.</p>
+</section>
+
+<!-- The chosen items, totals and the hidden inputs that the script fills in. -->
+<th:block th:fragment="cart(totalLabel)">
+    <p class="muted" id="emptyCart">Tap an item picture to add it.</p>
+    <ul class="cart-lines" id="cartLines"></ul>
+
+    <div class="sums">
+        <div><span>Subtotal</span><span id="subtotal">0.00</span></div>
+        <div><span id="taxLabel">Tax</span><span id="tax">0.00</span></div>
+        <div class="grand"><span th:text="${totalLabel}">Total</span><span id="total">0.00</span></div>
+    </div>
+
+    <p class="error" id="cartError" hidden>Add at least one item first.</p>
+    <div id="hidden"></div>
+</th:block>
+
+</body>
+</html>

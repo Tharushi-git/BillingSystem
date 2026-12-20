@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Create account')}"></head>
+<body>
+<header th:replace="~{shop-fragments :: shopnav('register')}"></header>
+<main class="narrow">
+    <h1>Create your account</h1>
+
+    <form th:action="@{/shop/register}" th:object="${form}" method="post" class="panel stack">
+        <p class="error" th:each="e : ${#fields.globalErrors()}" th:text="${e}"></p>
+        <label>Your name
+            <input type="text" th:field="*{name}" autocomplete="name">
+            <small class="err" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></small>
+        </label>
+        <label>Email
+            <input type="email" th:field="*{email}" autocomplete="email">
+            <small class="err" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></small>
+        </label>
+        <label>Phone (optional)
+            <input type="text" th:field="*{phone}" autocomplete="tel">
+            <small class="err" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></small>
+        </label>
+        <label>Password (at least 8 characters)
+            <input type="password" name="password" autocomplete="new-password">
+            <small class="err" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></small>
+        </label>
+        <label>Type the password again
+            <input type="password" name="confirmPassword" autocomplete="new-password">
+            <small class="err" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></small>
+        </label>
+        <button type="submit">Create account</button>
+    </form>
+    <p class="muted">Already have an account? <a th:href="@{/shop/login}">Sign in</a>.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Order')}"></head>
+<body>
+<header th:replace="~{fragments :: nav('orders')}"></header>
+<main>
+    <div class="page-head">
+        <h1 th:text="'Order #' + ${order.id}"></h1>
+        <a class="button secondary" th:href="@{/orders}">Back to orders</a>
+    </div>
+
+    <p class="flash" th:if="${message}" th:text="${message}"></p>
+    <p class="error" th:if="${error}" th:text="${error}"></p>
+
+    <p>
+        <strong th:text="${order.customer.name}"></strong><br>
+        <span th:text="${order.customer.email}"></span>
+        <span th:if="${order.customer.phone != null}" th:text="' - ' + ${order.customer.phone}"></span><br>
+        <small th:text="'Sent ' + ${#temporals.format(order.createdAt, 'dd MMM yyyy HH:mm')}"></small>
+        <span class="status" th:classappend="${order.status.css}" th:text="${order.status.label}"></span>
+    </p>
+    <p th:if="${order.note != null}"><strong>Customer note:</strong> <span th:text="${order.note}"></span></p>
+    <p th:if="${order.adminNote != null}"><strong>Reason given:</strong> <span th:text="${order.adminNote}"></span></p>
+
+    <table>
+        <thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Price</th><th class="num">Total</th></tr></thead>
+        <tbody>
+        <tr th:each="item : ${order.items}">
+            <td th:text="${item.productName}"></td>
+            <td class="num" th:text="${item.quantity}"></td>
+            <td class="num" th:text="${#numbers.formatDecimal(item.unitPrice, 1, 'COMMA', 2, 'POINT')}"></td>
+            <td class="num" th:text="${#numbers.formatDecimal(item.lineTotal, 1, 'COMMA', 2, 'POINT')}"></td>
+        </tr>
+        </tbody>
+        <tfoot>
+        <tr class="grand"><td colspan="3" class="num">Subtotal</td>
+            <td class="num" th:text="${#numbers.formatDecimal(order.subtotal, 1, 'COMMA', 2, 'POINT')}"></td></tr>
+        </tfoot>
+    </table>
+    <p class="muted">Tax is added when the bill is created. Prices and stock are checked again at that moment.</p>
+
+    <div class="panel" th:if="${order.status.name() == 'PENDING'}">
+        <div class="actions">
+            <form th:action="@{/orders/{id}/bill(id=${order.id})}" method="post">
+                <button type="submit"
+                        th:text="${autoEmail} ? 'Create bill and email the customer' : 'Create bill'">Create bill</button>
+            </form>
+        </div>
+        <form th:action="@{/orders/{id}/reject(id=${order.id})}" method="post" class="reject-form">
+            <label>Cannot accept this order? Tell the customer why (optional)
+                <input type="text" name="reason" maxlength="500" placeholder="e.g. Out of stock until next week">
+            </label>
+            <button type="submit" class="secondary">Decline order</button>
+        </form>
+    </div>
+
+    <p th:if="${order.invoiceId != null}">
+        <a class="button" th:href="@{/invoices/{id}(id=${order.invoiceId})}" th:text="'Open bill #' + ${order.invoiceId}"></a>
+    </p>
+</main>
+</body>
+</html>

@@ -23,14 +23,15 @@
     </form>
 
     <table>
-        <thead><tr><th>Name</th><th>Email</th><th>Phone</th></tr></thead>
+        <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Online account</th></tr></thead>
         <tbody>
         <tr th:each="c : ${customers}">
             <td th:text="${c.name}"></td>
             <td th:text="${c.email}"></td>
             <td th:text="${c.phone}"></td>
+            <td th:text="${c.onlineAccount} ? 'Yes' : 'No'"></td>
         </tr>
-        <tr th:if="${#lists.isEmpty(customers)}"><td colspan="3" class="empty">No customers yet. Add the first one above.</td></tr>
+        <tr th:if="${#lists.isEmpty(customers)}"><td colspan="4" class="empty">No customers yet. Add the first one above.</td></tr>
         </tbody>
     </table>
 </main>
