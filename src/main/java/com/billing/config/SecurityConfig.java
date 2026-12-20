@@ -14,6 +14,7 @@ import org.springframework.security.authentication.dao.DaoAuthenticationProvider
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -55,15 +56,15 @@ public class SecurityConfig {
         }
         String hash = encoder.encode(adminPassword);
 
-        DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
-        provider.setPasswordEncoder(encoder);
-        provider.setUserDetailsService(username -> {
+        UserDetailsService adminUsers = username -> {
             if (username == null || !username.equals(adminUser)) {
                 throw new UsernameNotFoundException("Unknown admin");
             }
             // A new object every time: Spring wipes the password from the one it is given.
             return User.withUsername(adminUser).password(hash).roles("ADMIN").build();
-        });
+        };
+        DaoAuthenticationProvider provider = new DaoAuthenticationProvider(adminUsers);
+        provider.setPasswordEncoder(encoder);
         return provider;
     }
 
@@ -98,9 +99,7 @@ public class SecurityConfig {
     @Bean
     @ConditionalOnExpression(CUSTOMER_SIDE)
     public DaoAuthenticationProvider customerAuthProvider(PasswordEncoder encoder, CustomerRepository customers) {
-        DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
-        provider.setPasswordEncoder(encoder);
-        provider.setUserDetailsService(email -> {
+        UserDetailsService customerUsers = email -> {
             String address = email == null ? "" : email.trim();
             Customer customer = customers.findFirstByEmailIgnoreCaseOrderByIdAsc(address).orElse(null);
             if (customer == null || !customer.isOnlineAccount()) {
@@ -110,7 +109,9 @@ public class SecurityConfig {
                     .password(customer.getPasswordHash())
                     .roles("CUSTOMER")
                     .build();
-        });
+        };
+        DaoAuthenticationProvider provider = new DaoAuthenticationProvider(customerUsers);
+        provider.setPasswordEncoder(encoder);
         return provider;
     }
 
