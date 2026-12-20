@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Company')}"></head>
+<body>
+<header th:replace="~{fragments :: nav('company')}"></header>
+<main>
+    <h1>Company</h1>
+    <p class="muted">These details appear in the top bar, on every bill PDF and in the bill emails.</p>
+    <p class="flash" th:if="${message}" th:text="${message}"></p>
+
+    <form th:action="@{/company}" th:object="${form}" method="post" class="panel form-grid">
+        <label>Company name
+            <input type="text" th:field="*{name}" maxlength="120">
+            <small class="err" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></small>
+        </label>
+        <label>Address (optional)
+            <input type="text" th:field="*{address}" maxlength="255">
+            <small class="err" th:if="${#fields.hasErrors('address')}" th:errors="*{address}"></small>
+        </label>
+        <label>Phone (optional)
+            <input type="text" th:field="*{phone}" maxlength="60">
+            <small class="err" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></small>
+        </label>
+        <label>Email (optional)
+            <input type="email" th:field="*{email}">
+            <small class="err" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></small>
+        </label>
+        <button type="submit">Save company</button>
+    </form>
+</main>
+</body>
+</html>

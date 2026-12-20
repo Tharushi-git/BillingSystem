@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -33,11 +34,13 @@ public class InvoiceController {
     private final PdfService pdfService;
     private final EmailService emailService;
     private final boolean autoEmail;
+    private final BigDecimal taxRate;
 
     public InvoiceController(InvoiceRepository invoices, CustomerRepository customers,
                              ProductRepository products, InvoiceService invoiceService,
                              PdfService pdfService, EmailService emailService,
-                             @Value("${billing.auto-email:true}") boolean autoEmail) {
+                             @Value("${billing.auto-email:true}") boolean autoEmail,
+                             @Value("${billing.tax-rate:0.10}") BigDecimal taxRate) {
         this.invoices = invoices;
         this.customers = customers;
         this.products = products;
@@ -45,6 +48,7 @@ public class InvoiceController {
         this.pdfService = pdfService;
         this.emailService = emailService;
         this.autoEmail = autoEmail;
+        this.taxRate = taxRate;
     }
 
     @GetMapping
@@ -131,5 +135,8 @@ public class InvoiceController {
     private void fillForm(Model model) {
         model.addAttribute("customers", customers.findAllByOrderByNameAsc());
         model.addAttribute("products", products.findAllByOrderByNameAsc());
+        model.addAttribute("categories", products.findCategories());
+        model.addAttribute("taxRate", taxRate);
+        model.addAttribute("autoEmail", autoEmail);
     }
 }

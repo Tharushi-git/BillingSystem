@@ -8,11 +8,13 @@
 </head>
 <body>
 <header th:fragment="nav(active)" class="topbar">
-    <a class="brand" th:href="@{/invoices}">Billing</a>
+    <a class="brand" th:href="@{/invoices}"
+       th:text="${company != null} ? ${company.name} : 'Billing'">Billing</a>
     <nav>
         <a th:href="@{/invoices}" th:classappend="${active == 'invoices'} ? 'on'">Bills</a>
         <a th:href="@{/customers}" th:classappend="${active == 'customers'} ? 'on'">Customers</a>
-        <a th:href="@{/products}" th:classappend="${active == 'products'} ? 'on'">Products</a>
+        <a th:href="@{/products}" th:classappend="${active == 'products'} ? 'on'">Items</a>
+        <a th:href="@{/company}" th:classappend="${active == 'company'} ? 'on'">Company</a>
     </nav>
 </header>
 </body>
