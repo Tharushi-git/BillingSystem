@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Sign in')}"></head>
+<body>
+<header th:replace="~{shop-fragments :: shopnav('login')}"></header>
+<main class="narrow">
+    <h1>Sign in</h1>
+    <p class="flash" th:if="${message}" th:text="${message}"></p>
+    <p class="error" th:if="${param.error != null}">Wrong email or password.</p>
+    <p class="error" th:if="${param.denied != null}">Please sign in with your customer account.</p>
+    <p class="flash" th:if="${param.loggedOut != null}">You have been signed out.</p>
+
+    <form th:action="@{/shop/login}" method="post" class="panel stack">
+        <label>Email
+            <input type="email" name="username" required autofocus autocomplete="username">
+        </label>
+        <label>Password
+            <input type="password" name="password" required autocomplete="current-password">
+        </label>
+        <button type="submit">Sign in</button>
+    </form>
+    <p class="muted">New here? <a th:href="@{/shop/register}">Create an account</a>.</p>
+</main>
+</body>
+</html>

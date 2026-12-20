@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('My orders')}"></head>
+<body>
+<header th:replace="~{shop-fragments :: shopnav('orders')}"></header>
+<main>
+    <div class="page-head">
+        <h1>My orders</h1>
+        <a class="button" th:href="@{/shop}">New order</a>
+    </div>
+    <p class="flash" th:if="${message}" th:text="${message}"></p>
+    <p class="error" th:if="${error}" th:text="${error}"></p>
+
+    <table>
+        <thead>
+        <tr><th>Order</th><th>Date</th><th class="num">Items</th><th class="num">Subtotal</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="o : ${orders}">
+            <td><a th:href="@{/shop/orders/{id}(id=${o.id})}" th:text="'#' + ${o.id}"></a></td>
+            <td th:text="${#temporals.format(o.createdAt, 'dd MMM yyyy HH:mm')}"></td>
+            <td class="num" th:text="${o.itemCount}"></td>
+            <td class="num" th:text="${#numbers.formatDecimal(o.subtotal, 1, 'COMMA', 2, 'POINT')}"></td>
+            <td><span class="status" th:classappend="${o.status.css}" th:text="${o.status.label}"></span></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(orders)}">
+            <td colspan="5" class="empty">You have not ordered anything yet.</td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

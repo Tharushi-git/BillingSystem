@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Orders')}"></head>
+<body>
+<header th:replace="~{fragments :: nav('orders')}"></header>
+<main>
+    <h1>Customer orders</h1>
+    <p class="flash" th:if="${message}" th:text="${message}"></p>
+    <p class="error" th:if="${error}" th:text="${error}"></p>
+
+    <table>
+        <thead>
+        <tr><th>Order</th><th>Date</th><th>Customer</th><th class="num">Items</th><th class="num">Subtotal</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="o : ${orders}" th:classappend="${o.status.name() == 'PENDING'} ? 'pending-row'">
+            <td><a th:href="@{/orders/{id}(id=${o.id})}" th:text="'#' + ${o.id}"></a></td>
+            <td th:text="${#temporals.format(o.createdAt, 'dd MMM yyyy HH:mm')}"></td>
+            <td th:text="${o.customer.name}"></td>
+            <td class="num" th:text="${o.itemCount}"></td>
+            <td class="num" th:text="${#numbers.formatDecimal(o.subtotal, 1, 'COMMA', 2, 'POINT')}"></td>
+            <td><span class="status" th:classappend="${o.status.css}" th:text="${o.status.label}"></span></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(orders)}">
+            <td colspan="6" class="empty">No orders yet. Orders sent from the customer website appear here.</td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

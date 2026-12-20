@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Shop')}"></head>
+<body>
+<header th:replace="~{shop-fragments :: shopnav('shop')}"></header>
+<main class="wide">
+    <h1>Choose your items</h1>
+    <p class="muted">Tap a picture to add the item. When you are done, send the order. The shop will prepare your bill.</p>
+    <p class="error" th:if="${error}" th:text="${error}"></p>
+    <p class="error" th:if="${#lists.isEmpty(products)}">The shop has not added any items yet.</p>
+
+    <form id="orderForm" th:action="@{/shop/orders}" method="post" class="pos" data-picker
+          th:attr="data-tax-rate=${taxRate}">
+
+        <th:block th:replace="~{picker :: catalog}"></th:block>
+
+        <aside class="cart panel">
+            <h2>Your order</h2>
+            <th:block th:replace="~{picker :: cart('Estimated total')}"></th:block>
+
+            <label>Note for the shop (optional)
+                <textarea name="note" rows="2" maxlength="500" placeholder="Anything we should know?"></textarea>
+            </label>
+            <button type="submit" id="submitBtn">Send order to the shop</button>
+        </aside>
+    </form>
+</main>
+<script th:src="@{/js/picker.js}"></script>
+</body>
+</html>

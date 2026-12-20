@@ -158,6 +158,40 @@ main.wide { max-width: 76rem; }
 .sums .grand { margin-top: 0.4rem; padding-top: 0.5rem; border-top: 2px solid var(--ink); font-size: 1.15rem; font-weight: 700; }
 .cart button[type="submit"] { width: 100%; padding: 0.75rem; font-size: 1.05rem; }
 
+/* Menu extras: order count, sign-out button, customer name */
+.topbar nav { align-items: center; }
+.topbar nav form { margin: 0; }
+.topbar nav .who { color: #e7f3f0; font-weight: 600; }
+.topbar nav button.navlink {
+    padding: 0.25rem 0; font: inherit; color: #bfd9d3; background: none;
+    border: none; border-bottom: 2px solid transparent;
+}
+.topbar nav button.navlink:hover { color: var(--white); background: none; }
+.count {
+    display: inline-block; min-width: 1.3rem; margin-left: 0.25rem; padding: 0 0.4rem; border-radius: 999px;
+    font-size: 0.75rem; font-weight: 700; text-align: center; color: var(--ink); background: #f5b942;
+}
+
+/* Sign-in, register and landing pages */
+main.narrow { max-width: 26rem; }
+.stack { display: grid; gap: 1rem; }
+textarea { width: 100%; box-sizing: border-box; padding: 0.5rem; font: inherit; border: 1px solid #b7c4c7; border-radius: 4px; background: var(--white); }
+.cart label { display: block; margin-top: 0.75rem; }
+.hero { padding: 1.5rem 0 1rem; text-align: center; }
+.choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1.25rem; }
+.choice { text-align: center; }
+.choice .big { font-size: 3rem; line-height: 1.2; }
+.choice .actions { justify-content: center; }
+
+/* Orders */
+.status { display: inline-block; padding: 0.1rem 0.65rem; border-radius: 999px; font-size: 0.8rem; font-weight: 700; }
+.st-pending { color: #7a4b00; background: #fff1d6; }
+.st-billed { color: var(--accent-dark); background: var(--ok-bg); }
+.st-rejected { color: var(--error); background: var(--error-bg); }
+.st-cancelled { color: var(--muted); background: #eef3f3; }
+tr.pending-row td { background: #fffaf0; }
+.reject-form { display: grid; gap: 0.75rem; max-width: 32rem; margin-top: 1rem; }
+
 @media (max-width: 56rem) {
     .pos { grid-template-columns: 1fr; }
     .cart { position: static; }

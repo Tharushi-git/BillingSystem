@@ -1,3 +1,18 @@
+# Two websites, one database:
+#   company  -> http://localhost:8080   (admin: orders, bills, items, company)
+#   customer -> http://localhost:8081   (customers: register, choose items, send orders)
+# They share the database and the item pictures, which is how an order sent from the
+# customer website shows up on the company website.
+
+x-app-environment: &app-environment
+  SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/billing_system
+  SPRING_DATASOURCE_USERNAME: billing
+  SPRING_DATASOURCE_PASSWORD: billing
+  # Read from the .env file next to this file
+  MAIL_USER: ${MAIL_USER:-}
+  MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+  BILLING_AUTO_EMAIL: ${BILLING_AUTO_EMAIL:-true}
+
 services:
   db:
     image: postgres:16
@@ -15,8 +30,9 @@ services:
       timeout: 5s
       retries: 10
 
-  app:
+  company:
     build: .
+    image: billing-system
     ports:
       - "8080:8080"
     depends_on:
@@ -25,13 +41,33 @@ services:
     volumes:
       - uploads:/app/uploads
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/billing_system
-      SPRING_DATASOURCE_USERNAME: billing
-      SPRING_DATASOURCE_PASSWORD: billing
-      # Read from the .env file next to this file
-      MAIL_USER: ${MAIL_USER:-}
-      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
-      BILLING_AUTO_EMAIL: ${BILLING_AUTO_EMAIL:-true}
+      <<: *app-environment
+      BILLING_SITE: company
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin123}
+    healthcheck:
+      # Healthy once the application accepts connections. The customer website waits for this,
+      # so the two never create the database tables at the same moment.
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080'"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  customer:
+    image: billing-system
+    ports:
+      - "8081:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+      company:
+        condition: service_healthy
+    volumes:
+      - uploads:/app/uploads
+    environment:
+      <<: *app-environment
+      BILLING_SITE: customer
 
 volumes:
   pgdata:

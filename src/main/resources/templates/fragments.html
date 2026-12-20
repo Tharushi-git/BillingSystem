@@ -7,15 +7,26 @@
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
+
+<!-- Company (admin) menu -->
 <header th:fragment="nav(active)" class="topbar">
     <a class="brand" th:href="@{/invoices}"
        th:text="${company != null} ? ${company.name} : 'Billing'">Billing</a>
     <nav>
+        <a th:href="@{/orders}" th:classappend="${active == 'orders'} ? 'on'">Orders
+            <span class="count" th:if="${pendingOrders != null and pendingOrders gt 0}" th:text="${pendingOrders}"></span></a>
         <a th:href="@{/invoices}" th:classappend="${active == 'invoices'} ? 'on'">Bills</a>
         <a th:href="@{/customers}" th:classappend="${active == 'customers'} ? 'on'">Customers</a>
         <a th:href="@{/products}" th:classappend="${active == 'products'} ? 'on'">Items</a>
         <a th:href="@{/company}" th:classappend="${active == 'company'} ? 'on'">Company</a>
+        <form th:action="@{/logout}" method="post"><button type="submit" class="navlink">Log out</button></form>
     </nav>
 </header>
+
+<!-- Pages anyone can open -->
+<header th:fragment="publicnav" class="topbar">
+    <a class="brand" th:href="@{/}" th:text="${company != null} ? ${company.name} : 'Billing'">Billing</a>
+</header>
+
 </body>
 </html>
