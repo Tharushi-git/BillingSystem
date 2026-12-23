@@ -4,13 +4,67 @@
       "name": "billing.tax-rate",
       "type": "java.math.BigDecimal",
       "description": "Tax rate applied to every bill, for example 0.10 for 10%.",
-      "defaultValue": 0.10
+      "defaultValue": 0.1
     },
     {
       "name": "billing.shop-name",
       "type": "java.lang.String",
-      "description": "Shop name shown on the PDF bill and in the email.",
+      "description": "Company name used only the very first time the application starts. After that, change it on the Company page.",
       "defaultValue": "My Shop"
+    },
+    {
+      "name": "billing.auto-email",
+      "type": "java.lang.Boolean",
+      "description": "Email the bill to the customer as soon as it is created.",
+      "defaultValue": true
+    },
+    {
+      "name": "billing.seed-sample-data",
+      "type": "java.lang.Boolean",
+      "description": "Add the ready-made grocery items once, on the first start after an update. Items you delete later are not added again.",
+      "defaultValue": true
+    },
+    {
+      "name": "billing.upload-dir",
+      "type": "java.lang.String",
+      "description": "Folder where item pictures uploaded by the admin are stored. Both websites must use the same folder.",
+      "defaultValue": "./uploads"
+    },
+    {
+      "name": "billing.admin.username",
+      "type": "java.lang.String",
+      "description": "Username of the company (admin) account.",
+      "defaultValue": "admin"
+    },
+    {
+      "name": "billing.admin.password",
+      "type": "java.lang.String",
+      "description": "Password of the company (admin) account. Change the default before sharing the site."
+    },
+    {
+      "name": "billing.site",
+      "type": "java.lang.String",
+      "description": "Which website this copy of the application serves: company (admin pages), customer (/shop pages) or all (both on one port).",
+      "defaultValue": "all"
+    }
+  ],
+  "hints": [
+    {
+      "name": "billing.site",
+      "values": [
+        {
+          "value": "company",
+          "description": "Company (admin) website only."
+        },
+        {
+          "value": "customer",
+          "description": "Customer website only (/shop)."
+        },
+        {
+          "value": "all",
+          "description": "Both websites on one port."
+        }
+      ]
     }
   ]
 }
